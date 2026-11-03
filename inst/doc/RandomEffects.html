@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="František Bartoš" />
+
+
+<title>Random Effects with Formula Syntax</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+<style type="text/css">
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+margin-bottom: 0em;
+}
+.hanging div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}
+</style>
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Random Effects with Formula Syntax</h1>
+<h4 class="author">František Bartoš</h4>
+<h4 class="date">29th of October 2026</h4>
+
+
+
+<style type="text/css">
+pre {
+overflow-x: auto;
+word-break: normal;
+word-wrap: normal;
+}
+pre code {
+white-space: pre;
+}
+</style>
+<p>BayesTools can generate JAGS <span class="citation">(Plummer,
+2003)</span> mixed models directly from formulas with random-effect
+terms. Its random-coefficient syntax follows the conventions used by
+lme4 <span class="citation">(Bates et al., 2015)</span>, and
+<code>prior_random()</code> allows users to specify the corresponding
+prior distributions, e.g., random-effect standard deviation priors,
+correlation priors, variance-allocation priors.</p>
+<p>This vignette illustrates how to use the functionality on example
+datasets distributed with lme4. The first example uses the
+<code>sleepstudy</code> data and shows random intercepts, correlated and
+independent random slopes, and Bayes factor tests for the random slope
+and the correlation, comparing lme4, brms <span class="citation">(Bürkner, 2017)</span>, and BayesTools. The second
+example continues with the <code>sleepstudy</code> data and shows a
+heterogeneous compound-symmetry covariance over the study days and a
+test of its correlation against a specific value. The third example uses
+the <code>Pastes</code> data and shows nested random intercepts. The
+fourth example uses the <code>Penicillin</code> data and shows crossed
+random effects with independent SD priors and a variance allocation
+prior.</p>
+<div id="formula-semantics" class="section level2">
+<h2>Formula Semantics</h2>
+<p>One major difference from standard R formulas is that BayesTools
+formulas keeps intercept control and factor contrasts separate. In a
+fixed effects formula, BayesTools’ <code>0 + factor</code> or
+<code>factor - 1</code> fixes the intercept at zero but preserves the
+factor contrast specified by <code>prior_factor()</code>. For example,
+an independent factor prior creates one coefficient per factor level,
+while treatment and mean-difference priors retain their own contrast
+despite the same no-intercept formula. The reason behind this choice is
+that prior specification, i.e., factor contrast, should not change when
+other coefficients are modified.</p>
+<p>Random effects specification differs between two types of random
+structures:</p>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Structure syntax</th>
+<th>Left-side role</th>
+<th>Marginal SDs</th>
+<th>Correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Plain bar, <code>us()</code> / <code>un()</code></td>
+<td>coefficient formula</td>
+<td>one per generated coefficient (one per mean-difference/orthonormal
+factor term)</td>
+<td>unrestricted LKJ correlation matrix</td>
+</tr>
+<tr class="even">
+<td>Double bar, <code>diag()</code></td>
+<td>coefficient formula</td>
+<td>one per generated coefficient (one per mean-difference/orthonormal
+factor term)</td>
+<td>independent</td>
+</tr>
+<tr class="odd">
+<td><code>id()</code></td>
+<td>coefficient formula</td>
+<td>one shared SD</td>
+<td>independent</td>
+</tr>
+<tr class="even">
+<td><code>cs()</code></td>
+<td>one or more discrete indices</td>
+<td>one shared SD</td>
+<td>one common pairwise correlation</td>
+</tr>
+<tr class="odd">
+<td><code>hcs()</code></td>
+<td>one or more discrete indices</td>
+<td>one per index level</td>
+<td>one common pairwise correlation</td>
+</tr>
+<tr class="even">
+<td><code>ar1()</code> / <code>ar()</code></td>
+<td>one discrete ordered index</td>
+<td>one shared SD</td>
+<td>AR(1), <code>cor^abs(i - j)</code></td>
+</tr>
+<tr class="odd">
+<td><code>har()</code></td>
+<td>one discrete ordered index</td>
+<td>one per index level</td>
+<td>AR(1), <code>cor^abs(i - j)</code></td>
+</tr>
+<tr class="even">
+<td><code>car()</code></td>
+<td>one numeric-distance coordinate</td>
+<td>one shared SD</td>
+<td>continuous AR(1), <code>cor^abs(t_i - t_j)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The first three structures operate on coefficient columns. Their
+<code>1</code>, <code>0</code>, and <code>-1</code> terms include or
+remove the random intercept, and their left side can contain continuous
+slopes, factor slopes, and interactions. A random factor reuses its
+already specified fixed effect contrast by default. Set
+<code>random_block(contrasts = c(factor_name = &quot;contrast&quot;))</code> when
+the random contrast should be explicit or differ from the fixed
+contrast. Therefore <code>us(0 + group | study)</code> with an
+independent block contrast means one correlated random coefficient per
+<code>group</code> level and no random intercept; <code>0 + group</code>
+by itself does not force by-group indicators (as standard R formula
+does). A mean-difference or orthonormal factor term is one exchangeable
+unit: its contrast columns are an arbitrary basis of the level
+deviations, so they share one SD, <code>sd(group)</code>, and are
+uncorrelated with each other. Under <code>us()</code> the unit keeps its
+correlations with the other coefficients, which are reported for each
+level, <code>cor(intercept, group[a])</code>, together with the multiple
+correlation <code>cor_total(intercept, group)</code>; a
+<code>us()</code> block may contain at most one such term with three or
+more levels.</p>
+<p>The structured CS/HCS and AR1/HAR families operate on discrete index
+levels instead. They reject <code>1</code>, <code>0</code>,
+<code>-1</code>, and block contrast overrides. They accept factor,
+character, numeric/integer, or logical columns. Existing factor level
+order is retained; otherwise sorted unique values define the levels and
+AR(1) order. CS/HCS can combine several indices with <code>+</code>;
+AR1/HAR require exactly one. CAR requires one finite numeric/integer
+coordinate, or an ordered factor with numeric labels, and uses actual
+distances.</p>
+<div id="correlation-prior-distributions" class="section level3">
+<h3>Correlation prior distributions</h3>
+<p>Correlation priors are completed only after the formula determines
+the structure and its dimension. An omitted US/UN correlation prior
+becomes <code>LKJ(1)</code>. An omitted scalar correlation prior is
+uniform over the complete admissible raw-correlation interval:
+<code>(-1 / (K - 1), 1)</code> for CS/HCS with K levels,
+<code>(-1, 1)</code> for AR1/HAR, and <code>(0, 1)</code> for CAR. The
+correlation priors are specified via
+<code>random_covariance(cor = ..., cor_scale = ...)</code>. The default
+<code>cor_scale = &quot;fisher_z&quot;</code> places the prior on Fisher’s z;
+<code>&quot;cor&quot;</code> places it on the raw correlation and
+<code>&quot;logit&quot;</code> first rescales the correlation from its admissible
+interval to (0, 1) and then applies the logit transformation.</p>
+</div>
+<div id="standard-deviation-prior-distributions" class="section level3">
+<h3>Standard deviation prior distributions</h3>
+<p>Random-effect SD priors have no default and must always be supplied,
+either once for all blocks in <code>prior_random(sd = ...)</code> or per
+block in <code>random_block(sd = ...)</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>({</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="fu">library</span>(BayesTools)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="fu">library</span>(lme4)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>})</span></code></pre></div>
+</div>
+</div>
+<div id="random-intercepts-and-slopes" class="section level2">
+<h2>Random Intercepts and Slopes</h2>
+<p>The <code>sleepstudy</code> data contain reaction times of 18
+subjects measured over ten days of sleep deprivation. We illustrate
+BayesTools features in a few simple steps: 1) we specify a random
+intercept model, 2) extend the model with random slope, 3) compare the
+models using a Bayes factor, 4) specify a model without the random
+intercept-slope correlation, and 5) test for presence vs. absence of the
+correlation via a Bayes factor. For comparison we fit corresponding
+models with lme4 <span class="citation">(Bates et al., 2015)</span> and
+brms <span class="citation">(Bürkner, 2017)</span>.</p>
+<p>We standardize the response and the predictor to simplify prior
+specification for the example. This allows us to use standard normal
+priors for the centered intercept and the standardized effect of
+<code>Days</code>, half-normal prior for the residual SD using the
+scaled outcome, a half-normal prior for random-effect SD, and an LKJ(1)
+prior for the correlation between the random intercept and slope. For
+brms and lme4 we use the explicitly standardized variables defined
+below, BayesTools allows us to standardize the predictor directly in the
+model fitting interface.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;sleepstudy&quot;</span>, <span class="at">package =</span> <span class="st">&quot;lme4&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>sleepstudy<span class="sc">$</span>Subject    <span class="ot">&lt;-</span> <span class="fu">factor</span>(sleepstudy<span class="sc">$</span>Subject)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>sleepstudy<span class="sc">$</span>Reaction_z <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">scale</span>(sleepstudy<span class="sc">$</span>Reaction))</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>sleepstudy<span class="sc">$</span>Days_s     <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">scale</span>(sleepstudy<span class="sc">$</span>Days))</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">head</span>(sleepstudy)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;   Reaction Days Subject Reaction_z     Days_s</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 1 249.5600    0     308 -0.8689681 -1.5623409</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 2 258.7047    1     308 -0.7066229 -1.2151540</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 3 250.8006    2     308 -0.8469438 -0.8679672</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 4 321.4398    3     308  0.4071084 -0.5207803</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; 5 356.8519    4     308  1.0357766 -0.1735934</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; 6 414.6901    5     308  2.0625736  0.1735934</span></span></code></pre></div>
+<div id="random-intercepts" class="section level3">
+<h3>Random Intercepts</h3>
+<p>In lme4, a random intercept model is specified using the
+<code>(1 | Subject)</code> syntax in the <code>lme4::lmer</code>
+function.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>lme4_intercept <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  Reaction_z <span class="sc">~</span> Days_s <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> Subject),</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">data =</span> sleepstudy, <span class="at">REML =</span> <span class="cn">FALSE</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>lme4_intercept</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; Linear mixed model fit by maximum likelihood  [&#39;lmerMod&#39;]</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; Formula: Reaction_z ~ Days_s + (1 | Subject)</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;    Data: sleepstudy</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;       AIC       BIC    logLik -2*log(L)  df.resid </span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;  350.8448  363.6166 -171.4224  342.8448       176 </span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; Random effects:</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;  Groups   Name        Std.Dev.</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;  Subject  (Intercept) 0.6393  </span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;  Residual             0.5485  </span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; Number of obs: 180, groups:  Subject, 18</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; Fixed Effects:</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; (Intercept)       Days_s  </span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;   1.937e-16    5.352e-01</span></span></code></pre></div>
+<p>brms uses the same syntax. Here we explicitly specify prior
+distributions for the individual parameters. We call
+<code>brms::prior()</code> with its namespace because BayesTools also
+exports <code>prior()</code> function.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>brms_priors <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">class =</span> Intercept), <span class="co"># intercept</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">class =</span> b),         <span class="co"># Days_s coefficient</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">class =</span> sigma),     <span class="co"># residual sd</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">class =</span> sd)         <span class="co"># random intercept sd</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>)</span></code></pre></div>
+<p>brms bounds SDs at zero, so the normal priors on <code>sigma</code>
+and <code>sd</code> become half-normal priors. The model is estimated
+via <code>brms::brm</code> function and <code>save_pars</code> allows us
+to retain all parameters for bridge sampling used later.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>brms_intercept <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  Reaction_z <span class="sc">~</span> Days_s <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> Subject),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">data =</span> sleepstudy, <span class="at">prior =</span> brms_priors, <span class="at">save_pars =</span> brms<span class="sc">::</span><span class="fu">save_pars</span>(<span class="at">all =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">iter =</span> <span class="dv">3000</span>, <span class="at">warmup =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">refresh =</span> <span class="dv">0</span>, <span class="at">silent =</span> <span class="dv">2</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>brms_intercept</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt;  Family: gaussian </span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;   Links: mu = identity </span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; Formula: Reaction_z ~ Days_s + (1 | Subject) </span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;    Data: sleepstudy (Number of observations: 180) </span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   Draws: 2 chains, each with iter = 3000; warmup = 1000; thin = 1;</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;          total post-warmup draws = 4000</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; Multilevel Hyperparameters:</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; ~Subject (Number of levels: 18) </span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;               Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; sd(Intercept)     0.70      0.13     0.49     1.01 1.00      857     1443</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; Regression Coefficients:</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt;           Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; Intercept     0.00      0.17    -0.32     0.33 1.00      608     1091</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; Days_s        0.54      0.04     0.46     0.62 1.00     3881     2787</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt; Further Distributional Parameters:</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt;       Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; sigma     0.55      0.03     0.50     0.62 1.00     2656     2799</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt; Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt; and Tail_ESS are effective sample size measures, and Rhat is the potential</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt; scale reduction factor on split chains (at convergence, Rhat = 1).</span></span></code></pre></div>
+<p>BayesTools first requires separate specification of the JAGS
+likelihood and the directly supplied variables (<code>Reaction_z</code>
+and <code>N</code>).</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>sleep_likelihood <span class="ot">&lt;-</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="st">&quot;model{</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="st">  for(i in 1:N){</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="st">    Reaction_z[i] ~ dnorm(mu[i], pow(sigma, -2))</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="st">  }</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="st">}</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="st">&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>sleep_data <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Reaction_z =</span> sleepstudy<span class="sc">$</span>Reaction_z, <span class="at">N =</span> <span class="fu">nrow</span>(sleepstudy))</span></code></pre></div>
+<p>The <code>mu</code> parameter is specified via a formula that becomes
+assigned to fitting function’s <code>formula_list</code> argument later
+(<code>sigma</code> parameter is specified directly in the
+<code>prior_list</code> of the same function).</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>sleep_formula_list <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="sc">~</span> Days <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> Subject))</span></code></pre></div>
+<p>The BayesTools formula interface requires specifying prior
+distributions for the fixed and random effects parameters separately.
+Prior distributions for the fixed effect intercept and predictor enter
+the fitting function via <code>formula_prior_list</code> argument, here
+specified in the named <code>sleep_fixed_priors</code> list. Prior
+distributions for the random effects intercept enter the fitting
+function via <code>formula_random_prior_list</code> argument, here
+specified in the named <code>sleep_sd_priors</code> list using the
+<code>prior_random</code> function. <code>prior_random()</code> assigns
+priors per random-effect block which takes its name from the grouping
+variable <code>Subject</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>unit_prior    <span class="ot">&lt;-</span> <span class="fu">prior</span>(<span class="at">distribution =</span> <span class="st">&quot;normal&quot;</span>, <span class="at">parameters =</span> <span class="fu">list</span>(<span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>unit_sd_prior <span class="ot">&lt;-</span> <span class="fu">prior</span>(<span class="at">distribution =</span> <span class="st">&quot;normal&quot;</span>, <span class="at">parameters =</span> <span class="fu">list</span>(<span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>), <span class="at">truncation =</span> <span class="fu">list</span>(<span class="dv">0</span>, <span class="cn">Inf</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>sleep_prior_list   <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">sigma =</span> unit_sd_prior)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>sleep_fixed_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">list</span>(<span class="at">intercept =</span> unit_prior, <span class="at">Days =</span> unit_prior))</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>sleep_sd_priors    <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">prior_random</span>(<span class="at">Subject =</span> <span class="fu">random_block</span>(<span class="at">sd =</span> unit_sd_prior)))</span></code></pre></div>
+<p>The model is estimated via <code>JAGS_fit</code> function.
+<code>formula_scale_list</code> standardizes Days predictor before
+fitting, so the Days prior refers to the same standardized effect as
+Days_s in lme4 and brms (but allows us to obtain non-standardized effect
+later).</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>fit_sleep_intercept <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> sleep_likelihood, <span class="at">data =</span> sleep_data, <span class="at">prior_list =</span> sleep_prior_list,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">formula_list =</span> sleep_formula_list, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> sleepstudy),</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> sleep_fixed_priors, <span class="at">formula_random_prior_list =</span> sleep_sd_priors,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="at">formula_scale_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">list</span>(<span class="at">Days =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">adapt =</span> <span class="dv">1000</span>, <span class="at">burnin =</span> <span class="dv">1000</span>, <span class="at">sample =</span> <span class="dv">5000</span>, <span class="at">seed =</span> <span class="dv">1</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">JAGS_estimates_table</span>(fit_sleep_intercept)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&gt;                     Mean    SD  0.025   0.5 0.975 error(MCMC) error(MCMC)/SD  ESS R-hat</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; (mu) intercept     0.004 0.174 -0.332 0.002 0.361     0.01029          0.059  292 1.007</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; (mu) Days          0.534 0.042  0.452 0.534 0.614     0.00042          0.010 9793 1.000</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; sigma              0.554 0.031  0.496 0.553 0.619     0.00043          0.014 5311 1.000</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; (mu) sd(intercept) 0.702 0.131  0.494 0.687 1.006     0.00538          0.041  597 1.000</span></span></code></pre></div>
+<p>Table below shows close agreement in the parameter estimates from all
+three packages. The lme4 maximum likelihood estimates of the
+random-effect SD slightly differs from the Bayesian approaches because
+their posterior distributions are wide and skewed with only 18
+subjects.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">compare_sleep_estimates</span>(<span class="at">bayes_model =</span> fit_sleep_intercept, <span class="at">brms_model =</span> brms_intercept, <span class="at">lme4_model =</span> lme4_intercept)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt;       parameter  lme4  brms BayesTools</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 1     intercept 0.000 0.002      0.004</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 2          Days 0.535 0.535      0.534</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 3         sigma 0.548 0.553      0.554</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 4 sd(intercept) 0.639 0.697      0.702</span></span></code></pre></div>
+</div>
+<div id="random-slopes" class="section level3">
+<h3>Random Slopes</h3>
+<p>In lme4, adding <code>Days_s</code> to the left side of the
+random-effect term, <code>(1 + Days_s | Subject)</code>, gives each
+subject its own <code>Days_s</code> effect. The single bar
+<code>|</code> also estimates the correlation between the random
+intercepts and slopes.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>lme4_slope <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  Reaction_z <span class="sc">~</span> Days_s <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">+</span> Days_s <span class="sc">|</span> Subject),</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">data =</span> sleepstudy, <span class="at">REML =</span> <span class="cn">FALSE</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>lme4_slope</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt; Linear mixed model fit by maximum likelihood  [&#39;lmerMod&#39;]</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; Formula: Reaction_z ~ Days_s + (1 + Days_s | Subject)</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt;    Data: sleepstudy</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt;       AIC       BIC    logLik -2*log(L)  df.resid </span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;  312.7055  331.8632 -150.3527  300.7055       174 </span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; Random effects:</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt;  Groups   Name        Std.Dev. Corr </span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt;  Subject  (Intercept) 0.6467        </span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt;           Days_s      0.2923   0.76 </span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt;  Residual             0.4543        </span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; Number of obs: 180, groups:  Subject, 18</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt; Fixed Effects:</span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt; (Intercept)       Days_s  </span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt;      0.0000       0.5352</span></span></code></pre></div>
+<p>brms uses the same syntax. The <code>sd</code> prior now applies to
+both random-effect SDs
+(<code>brms::prior(..., class = sd, coef = Days_s)</code> would set a
+separate prior for the <code>Days_s</code> SD), and we add a prior
+distribution for the correlation.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>brms_slope_priors <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  brms_priors,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="fu">lkj</span>(<span class="dv">1</span>), <span class="at">class =</span> cor)              <span class="co"># random intercept-slope correlation</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>brms_slope <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  Reaction_z <span class="sc">~</span> Days_s <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">+</span> Days_s <span class="sc">|</span> Subject),</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">data =</span> sleepstudy, <span class="at">prior =</span> brms_slope_priors, <span class="at">save_pars =</span> brms<span class="sc">::</span><span class="fu">save_pars</span>(<span class="at">all =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">iter =</span> <span class="dv">3000</span>, <span class="at">warmup =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">refresh =</span> <span class="dv">0</span>, <span class="at">silent =</span> <span class="dv">2</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>brms_slope</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="co">#&gt;  Family: gaussian </span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="co">#&gt;   Links: mu = identity </span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co">#&gt; Formula: Reaction_z ~ Days_s + (1 + Days_s | Subject) </span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt;    Data: sleepstudy (Number of observations: 180) </span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt;   Draws: 2 chains, each with iter = 3000; warmup = 1000; thin = 1;</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt;          total post-warmup draws = 4000</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt; Multilevel Hyperparameters:</span></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="co">#&gt; ~Subject (Number of levels: 18) </span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a><span class="co">#&gt;                       Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="co">#&gt; sd(Intercept)             0.70      0.13     0.50     1.01 1.00     1056     1996</span></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a><span class="co">#&gt; sd(Days_s)                0.32      0.07     0.21     0.49 1.00     1440     1992</span></span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="co">#&gt; cor(Intercept,Days_s)     0.67      0.17     0.28     0.91 1.00     1450     2048</span></span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a><span class="co">#&gt; Regression Coefficients:</span></span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="co">#&gt;           Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a><span class="co">#&gt; Intercept    -0.01      0.16    -0.33     0.31 1.00      626     1106</span></span>
+<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a><span class="co">#&gt; Days_s        0.53      0.09     0.35     0.70 1.00     1046     1349</span></span>
+<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="co">#&gt; Further Distributional Parameters:</span></span>
+<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a><span class="co">#&gt;       Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a><span class="co">#&gt; sigma     0.46      0.03     0.41     0.51 1.00     3459     2757</span></span>
+<span id="cb18-24"><a href="#cb18-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-25"><a href="#cb18-25" tabindex="-1"></a><span class="co">#&gt; Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS</span></span>
+<span id="cb18-26"><a href="#cb18-26" tabindex="-1"></a><span class="co">#&gt; and Tail_ESS are effective sample size measures, and Rhat is the potential</span></span>
+<span id="cb18-27"><a href="#cb18-27" tabindex="-1"></a><span class="co">#&gt; scale reduction factor on split chains (at convergence, Rhat = 1).</span></span></code></pre></div>
+<p>BayesTools uses the same random-effect term in the <code>mu</code>
+formula. The likelihood, the data, and the prior distributions for
+<code>sigma</code> and the fixed effects remain unchanged.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>sleep_slope_formula_list <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="sc">~</span> Days <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">+</span> Days <span class="sc">|</span> Subject))</span></code></pre></div>
+<p>The <code>random_block()</code> function adds the correlation prior
+next to the SD prior. The SD prior applies to both random-effect SDs
+unless the <code>terms</code> argument overrides it for a specific term;
+for example, <code>terms = list(Days = ...)</code> sets a separate prior
+for the <code>Days</code> SD, which we use for a hypothesis test via a
+spike-and-slab prior later.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>sleep_slope_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">prior_random</span>(<span class="at">Subject =</span> <span class="fu">random_block</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="at">sd  =</span> unit_sd_prior, </span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">cor =</span> <span class="fu">prior_lkj</span>(<span class="at">eta =</span> <span class="dv">1</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>)))</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>fit_sleep_slope <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> sleep_likelihood, <span class="at">data =</span> sleep_data, <span class="at">prior_list =</span> sleep_prior_list,</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="at">formula_list =</span> sleep_slope_formula_list, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> sleepstudy),</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> sleep_fixed_priors, <span class="at">formula_random_prior_list =</span> sleep_slope_priors,</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="at">formula_scale_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">list</span>(<span class="at">Days =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">adapt =</span> <span class="dv">1000</span>, <span class="at">burnin =</span> <span class="dv">1000</span>, <span class="at">sample =</span> <span class="dv">5000</span>, <span class="at">seed =</span> <span class="dv">1</span></span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">JAGS_estimates_table</span>(fit_sleep_slope)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="co">#&gt;                           Mean    SD  0.025   0.5 0.975 error(MCMC) error(MCMC)/SD  ESS R-hat</span></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="co">#&gt; (mu) intercept           0.026 0.166 -0.298 0.024 0.351     0.01219          0.074  184 1.014</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co">#&gt; (mu) Days                0.541 0.087  0.364 0.540 0.710     0.00367          0.042  579 1.004</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; sigma                    0.459 0.028  0.409 0.458 0.518     0.00046          0.016 3756 1.000</span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co">#&gt; (mu) sd(intercept)       0.704 0.132  0.496 0.688 1.003     0.00684          0.052  373 1.002</span></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days)            0.326 0.073  0.209 0.318 0.493     0.00202          0.028 1302 1.001</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt; (mu) cor(intercept,Days) 0.669 0.173  0.247 0.700 0.918     0.00574          0.033  909 1.002</span></span></code></pre></div>
+<p>Table below again shows close agreement between the brms and
+BayesTools posterior means.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">compare_sleep_estimates</span>(<span class="at">bayes_model =</span> fit_sleep_slope, <span class="at">brms_model =</span> brms_slope, <span class="at">lme4_model =</span> lme4_slope)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="co">#&gt;             parameter  lme4   brms BayesTools</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="co">#&gt; 1           intercept 0.000 -0.007      0.026</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="co">#&gt; 2                Days 0.535  0.530      0.541</span></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="co">#&gt; 3               sigma 0.454  0.459      0.459</span></span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a><span class="co">#&gt; 4       sd(intercept) 0.647  0.701      0.704</span></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a><span class="co">#&gt; 5            sd(Days) 0.292  0.322      0.326</span></span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a><span class="co">#&gt; 6 cor(intercept,Days) 0.759  0.670      0.669</span></span></code></pre></div>
+<p>Because <code>formula_scale_list</code> standardized
+<code>Days</code> inside BayesTools,
+<code>transform_scaled = TRUE</code> reports the estimates on the
+original <code>Days</code> scale. We compare them with lme4 fitted to
+the original <code>Days</code>. The intercept, its SD, and the
+correlation then refer to the first day rather than the mean day, while
+the prior distributions still act on the standardized scale.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>lme4_slope_days <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  Reaction_z <span class="sc">~</span> Days <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">+</span> Days <span class="sc">|</span> Subject),</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="at">data =</span> sleepstudy, <span class="at">REML =</span> <span class="cn">FALSE</span></span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="fu">compare_sleep_estimates</span>(<span class="at">bayes_model =</span> fit_sleep_slope, <span class="at">lme4_model =</span> lme4_slope_days, <span class="at">transform_scaled =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="co">#&gt;             parameter   lme4 BayesTools</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="co">#&gt; 1           intercept -0.836     -0.819</span></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="co">#&gt; 2                Days  0.186      0.188</span></span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="co">#&gt; 3               sigma  0.454      0.459</span></span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a><span class="co">#&gt; 4       sd(intercept)  0.422      0.521</span></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a><span class="co">#&gt; 5            sd(Days)  0.101      0.113</span></span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a><span class="co">#&gt; 6 cor(intercept,Days)  0.081     -0.037</span></span></code></pre></div>
+</div>
+<div id="testing-the-random-slope" class="section level3">
+<h3>Testing the Random Slope</h3>
+<p>We can also test whether subjects differ in how their reaction times
+change over the days. This can be done by using a Bayes factor to
+compare the random-slope model with the random-intercept model. In brms
+we can obtain Bayes factors via bridge sampling <span class="citation">(Gronau et al., 2020)</span> to compare the two model
+fits. In BayesTools we can also use product-space approach <span class="citation">(Lodewyckx et al., 2011)</span> and obtain the Bayes
+factor from posterior samples by using a spike-and-slab prior
+distribution. While the product-space approach is less precise, it
+allows us to scale up the inference to examine multiple predictors
+simultaneously and automatically returns Bayesian model-averaged
+estimates.</p>
+<p>First, we obtain the Bayes factor via bridge sampling for both
+packages. brms models are passed directly to the
+<code>brms::bridge_sampler</code> function.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>marglik_brms_intercept <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">bridge_sampler</span>(brms_intercept, <span class="at">silent =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>marglik_brms_slope     <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">bridge_sampler</span>(brms_slope, <span class="at">silent =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>BayesTools models are passed to the <code>JAGS_bridgesampling</code>
+function, which additionally requires the log-likelihood of the data as
+a function of the parameters. BayesTools automatically prepares the
+parameters (<code>mu</code> and <code>sigma</code>) and evaluates the
+prior densities.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>log_posterior <span class="ot">&lt;-</span> <span class="cf">function</span>(parameters, data){</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">dnorm</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>    <span class="at">x    =</span> data[[<span class="st">&quot;Reaction_z&quot;</span>]],</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>    <span class="at">mean =</span> parameters[[<span class="st">&quot;mu&quot;</span>]],</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>    <span class="at">sd   =</span> parameters[[<span class="st">&quot;sigma&quot;</span>]],</span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>    <span class="at">log  =</span> <span class="cn">TRUE</span></span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a>  ))</span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>marglik_sleep_intercept <span class="ot">&lt;-</span> <span class="fu">JAGS_bridgesampling</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>  fit_sleep_intercept, <span class="at">log_posterior =</span> log_posterior, <span class="at">data =</span> sleep_data,</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>  <span class="at">prior_list =</span> sleep_prior_list, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>marglik_sleep_slope <span class="ot">&lt;-</span> <span class="fu">JAGS_bridgesampling</span>(</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>  fit_sleep_slope, <span class="at">log_posterior =</span> log_posterior, <span class="at">data =</span> sleep_data,</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>  <span class="at">prior_list =</span> sleep_prior_list, <span class="at">seed =</span> <span class="dv">1</span>)</span></code></pre></div>
+<p>Table below shows the log Bayes factors from both packages, which
+agree up to the bridge sampling error and show extreme evidence for the
+presence of the random slope.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>log_BF <span class="ot">&lt;-</span> <span class="cf">function</span>(marglik_1, marglik_0) bridgesampling<span class="sc">::</span><span class="fu">bf</span>(marglik_1, marglik_0, <span class="at">log =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>bf</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">&quot;brms, bridge sampling&quot;</span>, <span class="st">&quot;BayesTools, bridge sampling&quot;</span>),</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>  <span class="at">log_BF =</span> <span class="fu">c</span>(<span class="fu">log_BF</span>(marglik_brms_slope,  marglik_brms_intercept),</span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a>             <span class="fu">log_BF</span>(marglik_sleep_slope, marglik_sleep_intercept))</span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a>)</span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="co">#&gt;                        method   log_BF</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="co">#&gt; 1       brms, bridge sampling 17.34698</span></span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="co">#&gt; 2 BayesTools, bridge sampling 17.37809</span></span></code></pre></div>
+<p>Second, BayesTools allows us to obtain the Bayes factor using a
+spike-and-slab prior <span class="citation">(Kuo &amp; Mallick,
+1998)</span> within a single model fit. An inclusion indicator switches
+the <code>Days</code> SD between zero (the spike) and the half-normal
+prior (the slab); with the SD at zero, the model reduces to the
+random-intercept model. The <code>terms</code> argument assigns a prior
+to each SD of the block: the half-normal prior to the intercept SD and
+the spike-and-slab prior to the <code>Days</code> SD. Because
+<code>terms</code> covers both SDs, the block needs no <code>sd</code>
+argument. <code>random_monitor(latent = FALSE)</code> reduces the size
+of the stored fit by omitting the subject-level random effects
+samples.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>sleep_spike_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>  <span class="at">mu =</span> <span class="fu">prior_random</span>(</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a>    <span class="at">Subject =</span> <span class="fu">random_block</span>(</span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a>      <span class="at">cor   =</span> <span class="fu">prior_lkj</span>(<span class="at">eta =</span> <span class="dv">1</span>),</span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a>      <span class="at">terms =</span> <span class="fu">list</span>(</span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a>        <span class="at">intercept =</span> unit_sd_prior,</span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a>        <span class="at">Days      =</span> <span class="fu">prior_spike_and_slab</span>(<span class="at">prior_parameter =</span> unit_sd_prior)</span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a>      ),</span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a>      <span class="at">monitor =</span> <span class="fu">random_monitor</span>(<span class="at">latent =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a>    )</span>
+<span id="cb29-11"><a href="#cb29-11" tabindex="-1"></a>  )</span>
+<span id="cb29-12"><a href="#cb29-12" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>fit_sleep_slope_spike <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> sleep_likelihood, <span class="at">data =</span> sleep_data, <span class="at">prior_list =</span> sleep_prior_list,</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>  <span class="at">formula_list =</span> sleep_slope_formula_list, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> sleepstudy),</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> sleep_fixed_priors, <span class="at">formula_random_prior_list =</span> sleep_spike_priors,</span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a>  <span class="at">formula_scale_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">list</span>(<span class="at">Days =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">adapt =</span> <span class="dv">1000</span>, <span class="at">burnin =</span> <span class="dv">1000</span>, <span class="at">sample =</span> <span class="dv">5000</span>, <span class="at">seed =</span> <span class="dv">1</span></span>
+<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a>)</span></code></pre></div>
+<p>The <code>JAGS_inference_table</code> function summarizes the
+inclusion of the random slope.</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="fu">JAGS_inference_table</span>(fit_sleep_slope_spike)</span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a><span class="co">#&gt;                        Prior prob. Post. prob. Inclusion BF</span></span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a><span class="co">#&gt; (mu) Subject: sd(Days)       0.500       1.000    &gt;9999.000</span></span></code></pre></div>
+<p>All posterior draws include the random slope, so the inclusion Bayes
+factor is bounded by the number of draws. The spike-and-slab prior
+agrees with conclusions from bridge sampling (extreme evidence), but it
+cannot precisely quantify such large Bayes factors.</p>
+</div>
+<div id="removing-the-random-intercept-slope-correlation" class="section level3">
+<h3>Removing the Random Intercept-Slope Correlation</h3>
+<p>In lme4, the double bar <code>||</code> removes the correlation
+between the random intercepts and slopes.</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>lme4_independent <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>  Reaction_z <span class="sc">~</span> Days_s <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">+</span> Days_s <span class="sc">||</span> Subject),</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>  <span class="at">data =</span> sleepstudy, <span class="at">REML =</span> <span class="cn">FALSE</span></span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>lme4_independent</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a><span class="co">#&gt; Linear mixed model fit by maximum likelihood  [&#39;lmerMod&#39;]</span></span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a><span class="co">#&gt; Formula: Reaction_z ~ Days_s + ((1 | Subject) + (0 + Days_s | Subject))</span></span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a><span class="co">#&gt;    Data: sleepstudy</span></span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a><span class="co">#&gt;       AIC       BIC    logLik -2*log(L)  df.resid </span></span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a><span class="co">#&gt;  321.2096  337.1744 -155.6048  311.2096       175 </span></span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a><span class="co">#&gt; Random effects:</span></span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a><span class="co">#&gt;  Groups    Name        Std.Dev.</span></span>
+<span id="cb33-9"><a href="#cb33-9" tabindex="-1"></a><span class="co">#&gt;  Subject   (Intercept) 0.6467  </span></span>
+<span id="cb33-10"><a href="#cb33-10" tabindex="-1"></a><span class="co">#&gt;  Subject.1 Days_s      0.2923  </span></span>
+<span id="cb33-11"><a href="#cb33-11" tabindex="-1"></a><span class="co">#&gt;  Residual              0.4543  </span></span>
+<span id="cb33-12"><a href="#cb33-12" tabindex="-1"></a><span class="co">#&gt; Number of obs: 180, groups:  Subject, 18</span></span>
+<span id="cb33-13"><a href="#cb33-13" tabindex="-1"></a><span class="co">#&gt; Fixed Effects:</span></span>
+<span id="cb33-14"><a href="#cb33-14" tabindex="-1"></a><span class="co">#&gt; (Intercept)       Days_s  </span></span>
+<span id="cb33-15"><a href="#cb33-15" tabindex="-1"></a><span class="co">#&gt;  -3.497e-16    5.352e-01</span></span></code></pre></div>
+<p>brms uses the same syntax. Without the correlation, the prior
+distributions from the random-intercept model suffice; the
+<code>sd</code> prior applies to both random-effect SDs.</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>brms_independent <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>  Reaction_z <span class="sc">~</span> Days_s <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">+</span> Days_s <span class="sc">||</span> Subject),</span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>  <span class="at">data =</span> sleepstudy, <span class="at">prior =</span> brms_priors, <span class="at">save_pars =</span> brms<span class="sc">::</span><span class="fu">save_pars</span>(<span class="at">all =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">iter =</span> <span class="dv">3000</span>, <span class="at">warmup =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">refresh =</span> <span class="dv">0</span>, <span class="at">silent =</span> <span class="dv">2</span></span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>brms_independent</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a><span class="co">#&gt;  Family: gaussian </span></span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a><span class="co">#&gt;   Links: mu = identity </span></span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a><span class="co">#&gt; Formula: Reaction_z ~ Days_s + (1 + Days_s || Subject) </span></span>
+<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a><span class="co">#&gt;    Data: sleepstudy (Number of observations: 180) </span></span>
+<span id="cb35-6"><a href="#cb35-6" tabindex="-1"></a><span class="co">#&gt;   Draws: 2 chains, each with iter = 3000; warmup = 1000; thin = 1;</span></span>
+<span id="cb35-7"><a href="#cb35-7" tabindex="-1"></a><span class="co">#&gt;          total post-warmup draws = 4000</span></span>
+<span id="cb35-8"><a href="#cb35-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb35-9"><a href="#cb35-9" tabindex="-1"></a><span class="co">#&gt; Multilevel Hyperparameters:</span></span>
+<span id="cb35-10"><a href="#cb35-10" tabindex="-1"></a><span class="co">#&gt; ~Subject (Number of levels: 18) </span></span>
+<span id="cb35-11"><a href="#cb35-11" tabindex="-1"></a><span class="co">#&gt;               Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb35-12"><a href="#cb35-12" tabindex="-1"></a><span class="co">#&gt; sd(Intercept)     0.70      0.13     0.50     0.99 1.00      790     1155</span></span>
+<span id="cb35-13"><a href="#cb35-13" tabindex="-1"></a><span class="co">#&gt; sd(Days_s)        0.33      0.08     0.21     0.51 1.00     1018     1733</span></span>
+<span id="cb35-14"><a href="#cb35-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb35-15"><a href="#cb35-15" tabindex="-1"></a><span class="co">#&gt; Regression Coefficients:</span></span>
+<span id="cb35-16"><a href="#cb35-16" tabindex="-1"></a><span class="co">#&gt;           Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb35-17"><a href="#cb35-17" tabindex="-1"></a><span class="co">#&gt; Intercept    -0.00      0.17    -0.34     0.33 1.00      517      779</span></span>
+<span id="cb35-18"><a href="#cb35-18" tabindex="-1"></a><span class="co">#&gt; Days_s        0.53      0.08     0.36     0.69 1.00      854     1391</span></span>
+<span id="cb35-19"><a href="#cb35-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb35-20"><a href="#cb35-20" tabindex="-1"></a><span class="co">#&gt; Further Distributional Parameters:</span></span>
+<span id="cb35-21"><a href="#cb35-21" tabindex="-1"></a><span class="co">#&gt;       Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span id="cb35-22"><a href="#cb35-22" tabindex="-1"></a><span class="co">#&gt; sigma     0.46      0.03     0.41     0.52 1.00     2552     3030</span></span>
+<span id="cb35-23"><a href="#cb35-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb35-24"><a href="#cb35-24" tabindex="-1"></a><span class="co">#&gt; Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS</span></span>
+<span id="cb35-25"><a href="#cb35-25" tabindex="-1"></a><span class="co">#&gt; and Tail_ESS are effective sample size measures, and Rhat is the potential</span></span>
+<span id="cb35-26"><a href="#cb35-26" tabindex="-1"></a><span class="co">#&gt; scale reduction factor on split chains (at convergence, Rhat = 1).</span></span></code></pre></div>
+<p>BayesTools uses the same double bar (or the equivalent
+<code>diag()</code> covariance tag) in the <code>mu</code> formula. The
+random-effect prior distributions from the random-intercept model,
+<code>sleep_sd_priors</code>, again suffice.</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>sleep_independent_formula_list <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="sc">~</span> Days <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">+</span> Days <span class="sc">||</span> Subject))</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>fit_sleep_independent <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> sleep_likelihood, <span class="at">data =</span> sleep_data, <span class="at">prior_list =</span> sleep_prior_list,</span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a>  <span class="at">formula_list =</span> sleep_independent_formula_list, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> sleepstudy),</span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> sleep_fixed_priors, <span class="at">formula_random_prior_list =</span> sleep_sd_priors,</span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a>  <span class="at">formula_scale_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">list</span>(<span class="at">Days =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb37-6"><a href="#cb37-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">adapt =</span> <span class="dv">1000</span>, <span class="at">burnin =</span> <span class="dv">1000</span>, <span class="at">sample =</span> <span class="dv">5000</span>, <span class="at">seed =</span> <span class="dv">1</span></span>
+<span id="cb37-7"><a href="#cb37-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a><span class="fu">JAGS_estimates_table</span>(fit_sleep_independent)</span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a><span class="co">#&gt;                      Mean    SD  0.025    0.5 0.975 error(MCMC) error(MCMC)/SD  ESS R-hat</span></span>
+<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a><span class="co">#&gt; (mu) intercept     -0.007 0.169 -0.351 -0.002 0.303     0.01170          0.069  206 1.012</span></span>
+<span id="cb38-4"><a href="#cb38-4" tabindex="-1"></a><span class="co">#&gt; (mu) Days           0.532 0.082  0.372  0.531 0.692     0.00268          0.033  943 1.003</span></span>
+<span id="cb38-5"><a href="#cb38-5" tabindex="-1"></a><span class="co">#&gt; sigma               0.458 0.027  0.409  0.456 0.515     0.00042          0.016 4163 1.000</span></span>
+<span id="cb38-6"><a href="#cb38-6" tabindex="-1"></a><span class="co">#&gt; (mu) sd(intercept)  0.706 0.140  0.499  0.684 1.037     0.00840          0.060  312 1.009</span></span>
+<span id="cb38-7"><a href="#cb38-7" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days)       0.327 0.073  0.212  0.317 0.494     0.00192          0.026 1459 1.002</span></span></code></pre></div>
+<p>Table below shows close agreement in the parameter estimates from all
+three packages.</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a><span class="fu">compare_sleep_estimates</span>(<span class="at">bayes_model =</span> fit_sleep_independent, <span class="at">brms_model =</span> brms_independent, <span class="at">lme4_model =</span> lme4_independent)</span>
+<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a><span class="co">#&gt;       parameter  lme4  brms BayesTools</span></span>
+<span id="cb39-3"><a href="#cb39-3" tabindex="-1"></a><span class="co">#&gt; 1     intercept 0.000 0.000     -0.007</span></span>
+<span id="cb39-4"><a href="#cb39-4" tabindex="-1"></a><span class="co">#&gt; 2          Days 0.535 0.531      0.532</span></span>
+<span id="cb39-5"><a href="#cb39-5" tabindex="-1"></a><span class="co">#&gt; 3         sigma 0.454 0.459      0.458</span></span>
+<span id="cb39-6"><a href="#cb39-6" tabindex="-1"></a><span class="co">#&gt; 4 sd(intercept) 0.647 0.700      0.706</span></span>
+<span id="cb39-7"><a href="#cb39-7" tabindex="-1"></a><span class="co">#&gt; 5      sd(Days) 0.292 0.329      0.327</span></span></code></pre></div>
+</div>
+<div id="testing-the-correlation" class="section level3">
+<h3>Testing the Correlation</h3>
+<p>The Bayes factor comparing the correlated and the independent
+random-slope models tests the correlation. Because <code>Days</code> is
+standardized, the correlation refers to the random intercept at the mean
+day. BayesTools does not provide a spike-and-slab prior for LKJ
+correlations, so we use bridge sampling only (later example shows how to
+test scalar correlations).</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a>marglik_brms_independent  <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">bridge_sampler</span>(brms_independent, <span class="at">silent =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a>marglik_sleep_independent <span class="ot">&lt;-</span> <span class="fu">JAGS_bridgesampling</span>(</span>
+<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a>  fit_sleep_independent, <span class="at">log_posterior =</span> log_posterior, <span class="at">data =</span> sleep_data,</span>
+<span id="cb40-4"><a href="#cb40-4" tabindex="-1"></a>  <span class="at">prior_list =</span> sleep_prior_list, <span class="at">seed =</span> <span class="dv">1</span>)</span></code></pre></div>
+<p>Table below shows the Bayes factors from both packages, which agree
+up to the bridge sampling error and show strong evidence for the
+correlation.</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb41-2"><a href="#cb41-2" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">&quot;brms&quot;</span>, <span class="st">&quot;BayesTools&quot;</span>),</span>
+<span id="cb41-3"><a href="#cb41-3" tabindex="-1"></a>  <span class="at">BF =</span> <span class="fu">c</span>(bridgesampling<span class="sc">::</span><span class="fu">bf</span>(marglik_brms_slope,  marglik_brms_independent)<span class="sc">$</span>bf,</span>
+<span id="cb41-4"><a href="#cb41-4" tabindex="-1"></a>         bridgesampling<span class="sc">::</span><span class="fu">bf</span>(marglik_sleep_slope, marglik_sleep_independent)<span class="sc">$</span>bf)</span>
+<span id="cb41-5"><a href="#cb41-5" tabindex="-1"></a>)</span>
+<span id="cb41-6"><a href="#cb41-6" tabindex="-1"></a><span class="co">#&gt;       method       BF</span></span>
+<span id="cb41-7"><a href="#cb41-7" tabindex="-1"></a><span class="co">#&gt; 1       brms 19.43482</span></span>
+<span id="cb41-8"><a href="#cb41-8" tabindex="-1"></a><span class="co">#&gt; 2 BayesTools 22.08361</span></span></code></pre></div>
+</div>
+</div>
+<div id="structured-random-effect-correlations" class="section level2">
+<h2>Structured Random-Effect Correlations</h2>
+<p>The random intercept and slope model implies a specific covariance
+between a subject’s measurements on different days: subjects differ in
+their level and in a linear trend, so the SD of their deviations changes
+over the days. Structured covariances model the covariance between days
+directly, without assuming that each subject follows a straight line.
+They use the levels of a discrete index instead of coefficient columns:
+in addition to the fixed <code>Days</code> slope, each subject receives
+one random effect per day, and the covariance structure determines how
+these day-specific effects are correlated. A random intercept alone
+corresponds to compound symmetry, in which all pairs of days share one
+correlation and all days one SD. Heterogeneous compound symmetry (HCS)
+keeps the common correlation but estimates a separate SD for each day.
+We fit the HCS model, compare its day-specific SDs with those implied by
+the random-slope model, and test whether its correlation equals a
+specific value.</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>sleepstudy<span class="sc">$</span>Days_f <span class="ot">&lt;-</span> <span class="fu">factor</span>(sleepstudy<span class="sc">$</span>Days)</span></code></pre></div>
+<div id="heterogeneous-compound-symmetry" class="section level3">
+<h3>Heterogeneous Compound Symmetry</h3>
+<p>In lme4, the <code>cs()</code> term allows us to specify a
+compound-symmetry covariance. It estimates a separate SD for each column
+by default when using the <code>0 + Days_f</code> model-matrix
+notation</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" tabindex="-1"></a>lme4_hcs <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(</span>
+<span id="cb43-2"><a href="#cb43-2" tabindex="-1"></a>  Reaction_z <span class="sc">~</span> Days_s <span class="sc">+</span> <span class="fu">cs</span>(<span class="dv">0</span> <span class="sc">+</span> Days_f <span class="sc">|</span> Subject),</span>
+<span id="cb43-3"><a href="#cb43-3" tabindex="-1"></a>  <span class="at">data =</span> sleepstudy, <span class="at">REML =</span> <span class="cn">FALSE</span></span>
+<span id="cb43-4"><a href="#cb43-4" tabindex="-1"></a>)</span>
+<span id="cb43-5"><a href="#cb43-5" tabindex="-1"></a>lme4_hcs</span>
+<span id="cb43-6"><a href="#cb43-6" tabindex="-1"></a><span class="co">#&gt; Linear mixed model fit by maximum likelihood  [&#39;lmerMod&#39;]</span></span>
+<span id="cb43-7"><a href="#cb43-7" tabindex="-1"></a><span class="co">#&gt; Formula: Reaction_z ~ Days_s + cs(0 + Days_f | Subject)</span></span>
+<span id="cb43-8"><a href="#cb43-8" tabindex="-1"></a><span class="co">#&gt;    Data: sleepstudy</span></span>
+<span id="cb43-9"><a href="#cb43-9" tabindex="-1"></a><span class="co">#&gt;       AIC       BIC    logLik -2*log(L)  df.resid </span></span>
+<span id="cb43-10"><a href="#cb43-10" tabindex="-1"></a><span class="co">#&gt;  415.5300  600.7215 -149.7650  299.5300       122 </span></span>
+<span id="cb43-11"><a href="#cb43-11" tabindex="-1"></a><span class="co">#&gt; Random effects:</span></span>
+<span id="cb43-12"><a href="#cb43-12" tabindex="-1"></a><span class="co">#&gt;  Groups   Name    Std.Dev. Corr     </span></span>
+<span id="cb43-13"><a href="#cb43-13" tabindex="-1"></a><span class="co">#&gt;  Subject  Days_f0 0.3777   0.82 (cs)</span></span>
+<span id="cb43-14"><a href="#cb43-14" tabindex="-1"></a><span class="co">#&gt;           Days_f1 0.4395            </span></span>
+<span id="cb43-15"><a href="#cb43-15" tabindex="-1"></a><span class="co">#&gt;           Days_f2 0.3569            </span></span>
+<span id="cb43-16"><a href="#cb43-16" tabindex="-1"></a><span class="co">#&gt;           Days_f3 0.5820            </span></span>
+<span id="cb43-17"><a href="#cb43-17" tabindex="-1"></a><span class="co">#&gt;           Days_f4 0.6554            </span></span>
+<span id="cb43-18"><a href="#cb43-18" tabindex="-1"></a><span class="co">#&gt;           Days_f5 0.8402            </span></span>
+<span id="cb43-19"><a href="#cb43-19" tabindex="-1"></a><span class="co">#&gt;           Days_f6 1.0430            </span></span>
+<span id="cb43-20"><a href="#cb43-20" tabindex="-1"></a><span class="co">#&gt;           Days_f7 0.7822            </span></span>
+<span id="cb43-21"><a href="#cb43-21" tabindex="-1"></a><span class="co">#&gt;           Days_f8 0.9856            </span></span>
+<span id="cb43-22"><a href="#cb43-22" tabindex="-1"></a><span class="co">#&gt;           Days_f9 1.1359            </span></span>
+<span id="cb43-23"><a href="#cb43-23" tabindex="-1"></a><span class="co">#&gt;  Residual         0.3691            </span></span>
+<span id="cb43-24"><a href="#cb43-24" tabindex="-1"></a><span class="co">#&gt; Number of obs: 180, groups:  Subject, 18</span></span>
+<span id="cb43-25"><a href="#cb43-25" tabindex="-1"></a><span class="co">#&gt; Fixed Effects:</span></span>
+<span id="cb43-26"><a href="#cb43-26" tabindex="-1"></a><span class="co">#&gt; (Intercept)       Days_s  </span></span>
+<span id="cb43-27"><a href="#cb43-27" tabindex="-1"></a><span class="co">#&gt;     -0.1068       0.4906</span></span></code></pre></div>
+<p>BayesTools uses an explicit <code>hcs()</code> term in the
+<code>mu</code> formula. The left side automatically expands the factor
+into one column per level (the <code>0 +</code> notation does not apply
+here). The likelihood, the data, and the prior distributions for
+<code>sigma</code> and the fixed effects remain unchanged from the
+previous example.</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a>sleep_hcs_formula_list <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="sc">~</span> Days <span class="sc">+</span> <span class="fu">hcs</span>(Days_f <span class="sc">|</span> Subject))</span></code></pre></div>
+<p>The <code>random_block()</code> function sets the SD prior which
+applies to every day-specific SD independently. Without a
+<code>cor</code> argument, the correlation receives the default uniform
+prior over its admissible interval, (-1/9, 1) for an HCS correlation
+with 10 days. <code>random_monitor()</code> allows us to stores only the
+correlation posterior samples.</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" tabindex="-1"></a>day_random_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">prior_random</span>(<span class="at">Subject =</span> <span class="fu">random_block</span>(</span>
+<span id="cb45-2"><a href="#cb45-2" tabindex="-1"></a>  <span class="at">sd      =</span> unit_sd_prior,</span>
+<span id="cb45-3"><a href="#cb45-3" tabindex="-1"></a>  <span class="at">monitor =</span> <span class="fu">random_monitor</span>(<span class="at">latent =</span> <span class="cn">FALSE</span>, <span class="at">coefficients =</span> <span class="cn">FALSE</span>, <span class="at">correlation =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb45-4"><a href="#cb45-4" tabindex="-1"></a>)))</span></code></pre></div>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>fit_sleep_hcs <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> sleep_likelihood, <span class="at">data =</span> sleep_data, <span class="at">prior_list =</span> sleep_prior_list,</span>
+<span id="cb46-3"><a href="#cb46-3" tabindex="-1"></a>  <span class="at">formula_list =</span> sleep_hcs_formula_list, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> sleepstudy),</span>
+<span id="cb46-4"><a href="#cb46-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> sleep_fixed_priors, <span class="at">formula_random_prior_list =</span> day_random_priors,</span>
+<span id="cb46-5"><a href="#cb46-5" tabindex="-1"></a>  <span class="at">formula_scale_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">list</span>(<span class="at">Days =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb46-6"><a href="#cb46-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">adapt =</span> <span class="dv">1000</span>, <span class="at">burnin =</span> <span class="dv">2000</span>, <span class="at">sample =</span> <span class="dv">5000</span>, <span class="at">seed =</span> <span class="dv">31</span></span>
+<span id="cb46-7"><a href="#cb46-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" tabindex="-1"></a><span class="fu">JAGS_estimates_table</span>(fit_sleep_hcs)</span>
+<span id="cb47-2"><a href="#cb47-2" tabindex="-1"></a><span class="co">#&gt;                      Mean    SD  0.025    0.5 0.975 error(MCMC) error(MCMC)/SD  ESS R-hat</span></span>
+<span id="cb47-3"><a href="#cb47-3" tabindex="-1"></a><span class="co">#&gt; (mu) intercept     -0.074 0.139 -0.362 -0.070 0.190     0.00966          0.069  208 1.000</span></span>
+<span id="cb47-4"><a href="#cb47-4" tabindex="-1"></a><span class="co">#&gt; (mu) Days           0.502 0.060  0.377  0.504 0.615     0.00302          0.050  397 1.002</span></span>
+<span id="cb47-5"><a href="#cb47-5" tabindex="-1"></a><span class="co">#&gt; sigma               0.396 0.056  0.282  0.400 0.500     0.00387          0.069  210 1.007</span></span>
+<span id="cb47-6"><a href="#cb47-6" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[0])  0.393 0.145  0.126  0.390 0.699     0.00555          0.038  682 1.003</span></span>
+<span id="cb47-7"><a href="#cb47-7" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[1])  0.466 0.146  0.202  0.459 0.777     0.00456          0.031 1020 1.006</span></span>
+<span id="cb47-8"><a href="#cb47-8" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[2])  0.391 0.131  0.149  0.385 0.668     0.00324          0.025 1645 1.001</span></span>
+<span id="cb47-9"><a href="#cb47-9" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[3])  0.621 0.146  0.365  0.609 0.940     0.00434          0.030 1125 1.000</span></span>
+<span id="cb47-10"><a href="#cb47-10" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[4])  0.709 0.151  0.450  0.700 1.045     0.00486          0.032 1075 1.001</span></span>
+<span id="cb47-11"><a href="#cb47-11" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[5])  0.897 0.178  0.596  0.881 1.288     0.00660          0.037  734 1.003</span></span>
+<span id="cb47-12"><a href="#cb47-12" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[6])  1.097 0.214  0.736  1.079 1.570     0.00805          0.038  708 1.003</span></span>
+<span id="cb47-13"><a href="#cb47-13" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[7])  0.838 0.172  0.537  0.822 1.217     0.00576          0.033  911 1.002</span></span>
+<span id="cb47-14"><a href="#cb47-14" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[8])  1.055 0.194  0.724  1.038 1.483     0.00739          0.038  692 1.000</span></span>
+<span id="cb47-15"><a href="#cb47-15" tabindex="-1"></a><span class="co">#&gt; (mu) sd(Days_f[9])  1.194 0.221  0.823  1.171 1.673     0.00944          0.043  552 1.004</span></span>
+<span id="cb47-16"><a href="#cb47-16" tabindex="-1"></a><span class="co">#&gt; (mu) cor            0.842 0.077  0.670  0.850 0.970     0.00561          0.073  192 1.007</span></span></code></pre></div>
+<p>Table below compares the estimates with the lme4 <code>cs()</code>
+fit.</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a><span class="fu">compare_structured_estimates</span>(<span class="at">lme4_model =</span> lme4_hcs, <span class="at">bayes_model =</span> fit_sleep_hcs)</span>
+<span id="cb48-2"><a href="#cb48-2" tabindex="-1"></a><span class="co">#&gt;        parameter   lme4 BayesTools</span></span>
+<span id="cb48-3"><a href="#cb48-3" tabindex="-1"></a><span class="co">#&gt; 1      intercept -0.107     -0.074</span></span>
+<span id="cb48-4"><a href="#cb48-4" tabindex="-1"></a><span class="co">#&gt; 2           Days  0.491      0.502</span></span>
+<span id="cb48-5"><a href="#cb48-5" tabindex="-1"></a><span class="co">#&gt; 3          sigma  0.369      0.396</span></span>
+<span id="cb48-6"><a href="#cb48-6" tabindex="-1"></a><span class="co">#&gt; 4  sd(Days_f[0])  0.378      0.393</span></span>
+<span id="cb48-7"><a href="#cb48-7" tabindex="-1"></a><span class="co">#&gt; 5  sd(Days_f[1])  0.440      0.466</span></span>
+<span id="cb48-8"><a href="#cb48-8" tabindex="-1"></a><span class="co">#&gt; 6  sd(Days_f[2])  0.357      0.391</span></span>
+<span id="cb48-9"><a href="#cb48-9" tabindex="-1"></a><span class="co">#&gt; 7  sd(Days_f[3])  0.582      0.621</span></span>
+<span id="cb48-10"><a href="#cb48-10" tabindex="-1"></a><span class="co">#&gt; 8  sd(Days_f[4])  0.655      0.709</span></span>
+<span id="cb48-11"><a href="#cb48-11" tabindex="-1"></a><span class="co">#&gt; 9  sd(Days_f[5])  0.840      0.897</span></span>
+<span id="cb48-12"><a href="#cb48-12" tabindex="-1"></a><span class="co">#&gt; 10 sd(Days_f[6])  1.043      1.097</span></span>
+<span id="cb48-13"><a href="#cb48-13" tabindex="-1"></a><span class="co">#&gt; 11 sd(Days_f[7])  0.782      0.838</span></span>
+<span id="cb48-14"><a href="#cb48-14" tabindex="-1"></a><span class="co">#&gt; 12 sd(Days_f[8])  0.986      1.055</span></span>
+<span id="cb48-15"><a href="#cb48-15" tabindex="-1"></a><span class="co">#&gt; 13 sd(Days_f[9])  1.136      1.194</span></span>
+<span id="cb48-16"><a href="#cb48-16" tabindex="-1"></a><span class="co">#&gt; 14           cor  0.824      0.842</span></span></code></pre></div>
+<p>The day-specific SDs generally increase over the study, implying
+similar pattern to the one modeled by the random-slope model previously.
+HCS recovers the increase without assuming a linear trend per subject,
+and its day-specific SDs also capture departures from the smooth pattern
+implied by the random-slope model, such as the smaller SD on day 7.</p>
+</div>
+<div id="testing-the-correlation-1" class="section level3">
+<h3>Testing the Correlation</h3>
+<p>The structured covariance constructions allow us to also test the
+correlation value using a Savage-Dickey density ratio <span class="citation">(Wagenmakers et al., 2010)</span> and the product-space
+approach. Since the day-specific random effects are so strongly
+correlated that all posterior draws of such a test would include the
+correlation (as in the random-slope test), we test whether the HCS
+correlation equals 0.9 (against a hypothesis with a uniform prior over
+the admissible range).</p>
+<p>First, the Savage-Dickey density ratio allows us to obtains the Bayes
+factor directly from the fitted HCS model: it divides the posterior
+density of the correlation at 0.9 by its prior density.</p>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" tabindex="-1"></a><span class="fu">hypothesis_BF</span>(fit_sleep_hcs, <span class="at">hypothesis =</span> <span class="st">&quot;(mu) cor = 0.9&quot;</span>, <span class="at">BF01 =</span> <span class="cn">TRUE</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb49-2"><a href="#cb49-2" tabindex="-1"></a><span class="co">#&gt;     Alternative:          Null:  1/BF error%(BF)</span></span>
+<span id="cb49-3"><a href="#cb49-3" tabindex="-1"></a><span class="co">#&gt;  (mu) cor != 0.9 (mu) cor = 0.9 5.218         NA</span></span></code></pre></div>
+<p>Second, a mixture prior places half of the prior probability on a
+correlation of 0.9 (the spike) and half on the same uniform distribution
+(the slab) and tests the hypothesis within a single fit using the
+product space approach.
+<code>random_covariance(cor_scale = &quot;cor&quot;)</code> specifies that the
+correlation prior is on the raw correlation scale.</p>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a>cor_test_prior <span class="ot">&lt;-</span> <span class="fu">prior_mixture</span>(</span>
+<span id="cb50-2"><a href="#cb50-2" tabindex="-1"></a>  <span class="at">prior_list =</span> <span class="fu">list</span>(</span>
+<span id="cb50-3"><a href="#cb50-3" tabindex="-1"></a>    <span class="fu">prior</span>(<span class="at">distribution =</span> <span class="st">&quot;spike&quot;</span>,   <span class="at">parameters =</span> <span class="fu">list</span>(<span class="at">location =</span> <span class="fl">0.9</span>)),</span>
+<span id="cb50-4"><a href="#cb50-4" tabindex="-1"></a>    <span class="fu">prior</span>(<span class="at">distribution =</span> <span class="st">&quot;uniform&quot;</span>, <span class="at">parameters =</span> <span class="fu">list</span>(<span class="at">a =</span> <span class="sc">-</span><span class="dv">1</span><span class="sc">/</span><span class="dv">9</span>, <span class="at">b =</span> <span class="dv">1</span>))</span>
+<span id="cb50-5"><a href="#cb50-5" tabindex="-1"></a>  ),<span class="at">is_null =</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>)</span>
+<span id="cb50-6"><a href="#cb50-6" tabindex="-1"></a>)</span>
+<span id="cb50-7"><a href="#cb50-7" tabindex="-1"></a>day_test_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">prior_random</span>(<span class="at">Subject =</span> <span class="fu">random_block</span>(</span>
+<span id="cb50-8"><a href="#cb50-8" tabindex="-1"></a>  <span class="at">sd         =</span> unit_sd_prior,</span>
+<span id="cb50-9"><a href="#cb50-9" tabindex="-1"></a>  <span class="at">covariance =</span> <span class="fu">random_covariance</span>(<span class="at">cor =</span> cor_test_prior, <span class="at">cor_scale =</span> <span class="st">&quot;cor&quot;</span>),</span>
+<span id="cb50-10"><a href="#cb50-10" tabindex="-1"></a>  <span class="at">monitor    =</span> <span class="fu">random_monitor</span>(<span class="at">latent =</span> <span class="cn">FALSE</span>, <span class="at">coefficients =</span> <span class="cn">FALSE</span>, <span class="at">correlation =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb50-11"><a href="#cb50-11" tabindex="-1"></a>)))</span></code></pre></div>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" tabindex="-1"></a>fit_sleep_hcs_test <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb51-2"><a href="#cb51-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> sleep_likelihood, <span class="at">data =</span> sleep_data, <span class="at">prior_list =</span> sleep_prior_list,</span>
+<span id="cb51-3"><a href="#cb51-3" tabindex="-1"></a>  <span class="at">formula_list =</span> sleep_hcs_formula_list, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> sleepstudy),</span>
+<span id="cb51-4"><a href="#cb51-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> sleep_fixed_priors, <span class="at">formula_random_prior_list =</span> day_test_priors,</span>
+<span id="cb51-5"><a href="#cb51-5" tabindex="-1"></a>  <span class="at">formula_scale_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">list</span>(<span class="at">Days =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb51-6"><a href="#cb51-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">2</span>, <span class="at">adapt =</span> <span class="dv">1000</span>, <span class="at">burnin =</span> <span class="dv">2000</span>, <span class="at">sample =</span> <span class="dv">5000</span>, <span class="at">seed =</span> <span class="dv">31</span></span>
+<span id="cb51-7"><a href="#cb51-7" tabindex="-1"></a>)</span></code></pre></div>
+<p>The <code>JAGS_inference_table</code> function compares the slab with
+the spike, so an inclusion Bayes factor below 1 favors a correlation of
+0.9.</p>
+<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" tabindex="-1"></a><span class="fu">JAGS_inference_table</span>(fit_sleep_hcs_test)</span>
+<span id="cb52-2"><a href="#cb52-2" tabindex="-1"></a><span class="co">#&gt;                   Prior prob. Post. prob. Inclusion BF</span></span>
+<span id="cb52-3"><a href="#cb52-3" tabindex="-1"></a><span class="co">#&gt; (mu) Subject: cor       0.500       0.194        0.241</span></span></code></pre></div>
+<p>Both approaches come to a similar conclusion. The data favor a
+correlation of 0.9 over the uniform alternative by a Bayes factor of
+about 5. The Savage-Dickey ratio reuses the estimated model but relies
+on a density estimate at the tested value; the mixture prior needs a
+separate fit but again allows us to extend the approach to testing
+several parameters at once.</p>
+</div>
+</div>
+<div id="nested-random-effects" class="section level2">
+<h2>Nested Random Effects</h2>
+<p>The <code>Pastes</code> data contain the strength of a chemical paste
+measured twice in each of three casks from each of ten delivery batches
+(60 measurements). The casks are nested within the batches, so a cask’s
+random effect has to be defined within its batch. We again standardize
+the response so the unit-scale priors from the previous examples
+apply.</p>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;Pastes&quot;</span>, <span class="at">package =</span> <span class="st">&quot;lme4&quot;</span>)</span>
+<span id="cb53-2"><a href="#cb53-2" tabindex="-1"></a>Pastes<span class="sc">$</span>strength_z <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">scale</span>(Pastes<span class="sc">$</span>strength))</span>
+<span id="cb53-3"><a href="#cb53-3" tabindex="-1"></a><span class="fu">head</span>(Pastes)</span>
+<span id="cb53-4"><a href="#cb53-4" tabindex="-1"></a><span class="co">#&gt;   strength batch cask sample strength_z</span></span>
+<span id="cb53-5"><a href="#cb53-5" tabindex="-1"></a><span class="co">#&gt; 1     62.8     A    a    A:a 0.84822230</span></span>
+<span id="cb53-6"><a href="#cb53-6" tabindex="-1"></a><span class="co">#&gt; 2     62.6     A    a    A:a 0.78645854</span></span>
+<span id="cb53-7"><a href="#cb53-7" tabindex="-1"></a><span class="co">#&gt; 3     60.1     A    b    A:b 0.01441154</span></span>
+<span id="cb53-8"><a href="#cb53-8" tabindex="-1"></a><span class="co">#&gt; 4     62.3     A    b    A:b 0.69381290</span></span>
+<span id="cb53-9"><a href="#cb53-9" tabindex="-1"></a><span class="co">#&gt; 5     62.7     A    c    A:c 0.81734042</span></span>
+<span id="cb53-10"><a href="#cb53-10" tabindex="-1"></a><span class="co">#&gt; 6     63.1     A    c    A:c 0.94086794</span></span></code></pre></div>
+<p>In lme4, the slash notation <code>(1 | batch/cask)</code> expands to
+<code>(1 | batch) + (1 | batch:cask)</code>: one random intercept for
+each batch and one for each cask within its batch.</p>
+<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" tabindex="-1"></a>lme4_nested <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(</span>
+<span id="cb54-2"><a href="#cb54-2" tabindex="-1"></a>  strength_z <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> batch<span class="sc">/</span>cask),</span>
+<span id="cb54-3"><a href="#cb54-3" tabindex="-1"></a>  <span class="at">data =</span> Pastes, <span class="at">REML =</span> <span class="cn">FALSE</span></span>
+<span id="cb54-4"><a href="#cb54-4" tabindex="-1"></a>)</span>
+<span id="cb54-5"><a href="#cb54-5" tabindex="-1"></a>lme4<span class="sc">::</span><span class="fu">VarCorr</span>(lme4_nested)</span>
+<span id="cb54-6"><a href="#cb54-6" tabindex="-1"></a><span class="co">#&gt;  Groups     Name        Std.Dev.</span></span>
+<span id="cb54-7"><a href="#cb54-7" tabindex="-1"></a><span class="co">#&gt;  cask:batch (Intercept) 0.89683 </span></span>
+<span id="cb54-8"><a href="#cb54-8" tabindex="-1"></a><span class="co">#&gt;  batch      (Intercept) 0.33818 </span></span>
+<span id="cb54-9"><a href="#cb54-9" tabindex="-1"></a><span class="co">#&gt;  Residual               0.25428</span></span></code></pre></div>
+<p>BayesTools accepts the same slash notation and creates one
+random-effect block per nesting level, named <code>batch</code> and
+<code>cask_batch</code>. The likelihood, the data, and the intercept
+prior follow the previous examples, with <code>strength_z</code> as the
+response.</p>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" tabindex="-1"></a>nested_likelihood <span class="ot">&lt;-</span></span>
+<span id="cb55-2"><a href="#cb55-2" tabindex="-1"></a><span class="st">&quot;model{</span></span>
+<span id="cb55-3"><a href="#cb55-3" tabindex="-1"></a><span class="st">  for(i in 1:N){</span></span>
+<span id="cb55-4"><a href="#cb55-4" tabindex="-1"></a><span class="st">    strength_z[i] ~ dnorm(mu[i], pow(sigma, -2))</span></span>
+<span id="cb55-5"><a href="#cb55-5" tabindex="-1"></a><span class="st">  }</span></span>
+<span id="cb55-6"><a href="#cb55-6" tabindex="-1"></a><span class="st">}</span></span>
+<span id="cb55-7"><a href="#cb55-7" tabindex="-1"></a><span class="st">&quot;</span></span>
+<span id="cb55-8"><a href="#cb55-8" tabindex="-1"></a></span>
+<span id="cb55-9"><a href="#cb55-9" tabindex="-1"></a>nested_formula <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb55-10"><a href="#cb55-10" tabindex="-1"></a>  <span class="at">mu =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> batch<span class="sc">/</span>cask)</span>
+<span id="cb55-11"><a href="#cb55-11" tabindex="-1"></a>)</span>
+<span id="cb55-12"><a href="#cb55-12" tabindex="-1"></a></span>
+<span id="cb55-13"><a href="#cb55-13" tabindex="-1"></a>nested_data <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">strength_z =</span> Pastes<span class="sc">$</span>strength_z, <span class="at">N =</span> <span class="fu">nrow</span>(Pastes))</span>
+<span id="cb55-14"><a href="#cb55-14" tabindex="-1"></a>nested_fixed_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">intercept =</span> unit_prior)</span></code></pre></div>
+<p>Instead of separate SD priors for the two blocks, we specify a
+variance allocation prior with
+<code>random_variance_allocation()</code>. It places one prior on the
+total random-effect SD, <code>sd_total</code> and a Dirichlet prior on
+the proportions of the total variance assigned to each block,
+<code>var_prop</code>. With <code>alpha = c(1, 1)</code>, every split
+between the batch and cask levels is equally likely a priori. This is
+convenient when the overall amount of heterogeneity is easier to
+anticipate than its split between the levels, and the prior distribution
+on the total SD stays the same however many blocks share it.</p>
+<p><code>name = &quot;nested_re&quot;</code> labels the allocation and prefixes
+its rows <code>(nested_re: sd_total)</code>. <code>terms</code> lists
+the random-effect blocks it scales: the values <code>&quot;batch&quot;</code> and
+<code>&quot;cask_batch&quot;</code> are the blocks generated by
+<code>(1 | batch/cask)</code>, and the names <code>batch</code> and
+<code>cask</code> label the components in the output
+(<code>var_prop(batch)</code>, <code>var_prop(cask)</code>). Other
+specifications are possible: independent SD priors for each block,
+<code>prior_random(batch = random_block(sd = ...), cask_batch = random_block(sd = ...))</code>,
+as shown for crossed random effects below.</p>
+<p>With only ten batches, the intercept and the batch effects are
+strongly correlated a posteriori, which slows down the default
+(noncentered) sampler.
+<code>random_block(parameterization = &quot;mean_centered&quot;)</code> samples
+the batch effects around the fixed intercept instead, which removes this
+correlation without changing the model or its priors. The block takes
+its SD from the allocation, so it needs no <code>sd</code> prior.</p>
+<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" tabindex="-1"></a>nested_allocation_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb56-2"><a href="#cb56-2" tabindex="-1"></a>  <span class="at">mu =</span> <span class="fu">prior_random</span>(</span>
+<span id="cb56-3"><a href="#cb56-3" tabindex="-1"></a>    <span class="at">batch      =</span> <span class="fu">random_block</span>(<span class="at">parameterization =</span> <span class="st">&quot;mean_centered&quot;</span>),</span>
+<span id="cb56-4"><a href="#cb56-4" tabindex="-1"></a>    <span class="at">allocation =</span> <span class="fu">random_variance_allocation</span>(</span>
+<span id="cb56-5"><a href="#cb56-5" tabindex="-1"></a>      <span class="at">name    =</span> <span class="st">&quot;nested_re&quot;</span>,</span>
+<span id="cb56-6"><a href="#cb56-6" tabindex="-1"></a>      <span class="at">terms   =</span> <span class="fu">c</span>(<span class="at">batch =</span> <span class="st">&quot;batch&quot;</span>, <span class="at">cask =</span> <span class="st">&quot;cask_batch&quot;</span>),</span>
+<span id="cb56-7"><a href="#cb56-7" tabindex="-1"></a>      <span class="at">sd      =</span> unit_sd_prior,</span>
+<span id="cb56-8"><a href="#cb56-8" tabindex="-1"></a>      <span class="at">weights =</span> <span class="fu">prior</span>(<span class="st">&quot;dirichlet&quot;</span>, <span class="at">parameters =</span> <span class="fu">list</span>(<span class="at">alpha =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>)))</span>
+<span id="cb56-9"><a href="#cb56-9" tabindex="-1"></a>    ),</span>
+<span id="cb56-10"><a href="#cb56-10" tabindex="-1"></a>    <span class="at">monitor =</span> <span class="fu">random_monitor</span>(<span class="at">latent =</span> <span class="cn">FALSE</span>, <span class="at">coefficients =</span> <span class="cn">FALSE</span>, <span class="at">correlation =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb56-11"><a href="#cb56-11" tabindex="-1"></a>  )</span>
+<span id="cb56-12"><a href="#cb56-12" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" tabindex="-1"></a>fit_nested <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb57-2"><a href="#cb57-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> nested_likelihood, <span class="at">data =</span> nested_data, <span class="at">prior_list =</span> <span class="fu">list</span>(<span class="at">sigma =</span> unit_sd_prior),</span>
+<span id="cb57-3"><a href="#cb57-3" tabindex="-1"></a>  <span class="at">formula_list =</span> nested_formula, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> Pastes),</span>
+<span id="cb57-4"><a href="#cb57-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> nested_fixed_priors),</span>
+<span id="cb57-5"><a href="#cb57-5" tabindex="-1"></a>  <span class="at">formula_random_prior_list =</span> nested_allocation_priors,</span>
+<span id="cb57-6"><a href="#cb57-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">adapt =</span> <span class="dv">1000</span>, <span class="at">burnin =</span> <span class="dv">1000</span>, <span class="at">sample =</span> <span class="dv">4000</span>, <span class="at">seed =</span> <span class="dv">41</span></span>
+<span id="cb57-7"><a href="#cb57-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" tabindex="-1"></a><span class="fu">JAGS_estimates_table</span>(fit_nested, <span class="at">random_effects_summary =</span> <span class="st">&quot;standard&quot;</span>)</span>
+<span id="cb58-2"><a href="#cb58-2" tabindex="-1"></a><span class="co">#&gt;                                   Mean    SD  0.025    0.5 0.975 error(MCMC) error(MCMC)/SD  ESS R-hat</span></span>
+<span id="cb58-3"><a href="#cb58-3" tabindex="-1"></a><span class="co">#&gt; (mu) intercept                  -0.002 0.242 -0.484 -0.001 0.479     0.00906          0.037  720 1.009</span></span>
+<span id="cb58-4"><a href="#cb58-4" tabindex="-1"></a><span class="co">#&gt; sigma                            0.266 0.036  0.208  0.262 0.346     0.00062          0.017 3300 1.001</span></span>
+<span id="cb58-5"><a href="#cb58-5" tabindex="-1"></a><span class="co">#&gt; (mu) nested_re: sd_total         1.055 0.172  0.792  1.029 1.466     0.00921          0.054  353 1.005</span></span>
+<span id="cb58-6"><a href="#cb58-6" tabindex="-1"></a><span class="co">#&gt; (mu) nested_re: var_prop(batch)  0.251 0.164  0.011  0.232 0.607     0.00912          0.056  359 1.008</span></span>
+<span id="cb58-7"><a href="#cb58-7" tabindex="-1"></a><span class="co">#&gt; (mu) nested_re: var_prop(cask)   0.749 0.164  0.393  0.768 0.989     0.00912          0.056  359 1.008</span></span></code></pre></div>
+<p>The nested lme4 and BayesTools estimates are compared in the table
+below.</p>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" tabindex="-1"></a><span class="fu">compare_nested_estimates</span>(<span class="at">lme4_model =</span> lme4_nested, <span class="at">bayes_model =</span> fit_nested)</span>
+<span id="cb59-2"><a href="#cb59-2" tabindex="-1"></a><span class="co">#&gt;                    parameter  lme4 BayesTools</span></span>
+<span id="cb59-3"><a href="#cb59-3" tabindex="-1"></a><span class="co">#&gt; 1                  intercept 0.000     -0.002</span></span>
+<span id="cb59-4"><a href="#cb59-4" tabindex="-1"></a><span class="co">#&gt; 2                      sigma 0.254      0.266</span></span>
+<span id="cb59-5"><a href="#cb59-5" tabindex="-1"></a><span class="co">#&gt; 3       batch: sd(intercept) 0.338      0.505</span></span>
+<span id="cb59-6"><a href="#cb59-6" tabindex="-1"></a><span class="co">#&gt; 4  cask_batch: sd(intercept) 0.897      0.899</span></span>
+<span id="cb59-7"><a href="#cb59-7" tabindex="-1"></a><span class="co">#&gt; 5        nested_re: sd_total 0.958      1.055</span></span>
+<span id="cb59-8"><a href="#cb59-8" tabindex="-1"></a><span class="co">#&gt; 6 nested_re: var_prop(batch) 0.124      0.251</span></span>
+<span id="cb59-9"><a href="#cb59-9" tabindex="-1"></a><span class="co">#&gt; 7  nested_re: var_prop(cask) 0.876      0.749</span></span></code></pre></div>
+</div>
+<div id="crossed-random-effects" class="section level2">
+<h2>Crossed Random Effects</h2>
+<p>The <code>Penicillin</code> data contain the diameter of the
+growth-inhibition zone of six penicillin samples, each tested once on
+each of 24 agar plates (144 measurements). Every sample appears on every
+plate, so the plate and sample effects are crossed: a measurement shares
+its plate with the other five samples and its sample with the other 23
+plates. We again standardize the response so the unit-scale priors from
+the previous examples apply.</p>
+<div class="sourceCode" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;Penicillin&quot;</span>, <span class="at">package =</span> <span class="st">&quot;lme4&quot;</span>)</span>
+<span id="cb60-2"><a href="#cb60-2" tabindex="-1"></a>Penicillin<span class="sc">$</span>diameter_z <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">scale</span>(Penicillin<span class="sc">$</span>diameter))</span>
+<span id="cb60-3"><a href="#cb60-3" tabindex="-1"></a><span class="fu">head</span>(Penicillin)</span>
+<span id="cb60-4"><a href="#cb60-4" tabindex="-1"></a><span class="co">#&gt;   diameter plate sample  diameter_z</span></span>
+<span id="cb60-5"><a href="#cb60-5" tabindex="-1"></a><span class="co">#&gt; 1       27     a      A  1.98311734</span></span>
+<span id="cb60-6"><a href="#cb60-6" tabindex="-1"></a><span class="co">#&gt; 2       23     a      B  0.01367667</span></span>
+<span id="cb60-7"><a href="#cb60-7" tabindex="-1"></a><span class="co">#&gt; 3       26     a      C  1.49075717</span></span>
+<span id="cb60-8"><a href="#cb60-8" tabindex="-1"></a><span class="co">#&gt; 4       23     a      D  0.01367667</span></span>
+<span id="cb60-9"><a href="#cb60-9" tabindex="-1"></a><span class="co">#&gt; 5       23     a      E  0.01367667</span></span>
+<span id="cb60-10"><a href="#cb60-10" tabindex="-1"></a><span class="co">#&gt; 6       21     a      F -0.97104366</span></span></code></pre></div>
+<p>In lme4, crossed random effects are separate terms,
+<code>(1 | plate) + (1 | sample)</code>: one random intercept for each
+plate and one for each sample.</p>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" tabindex="-1"></a>lme4_crossed <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(</span>
+<span id="cb61-2"><a href="#cb61-2" tabindex="-1"></a>  diameter_z <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> plate) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> sample),</span>
+<span id="cb61-3"><a href="#cb61-3" tabindex="-1"></a>  <span class="at">data =</span> Penicillin, <span class="at">REML =</span> <span class="cn">FALSE</span></span>
+<span id="cb61-4"><a href="#cb61-4" tabindex="-1"></a>)</span>
+<span id="cb61-5"><a href="#cb61-5" tabindex="-1"></a>lme4<span class="sc">::</span><span class="fu">VarCorr</span>(lme4_crossed)</span>
+<span id="cb61-6"><a href="#cb61-6" tabindex="-1"></a><span class="co">#&gt;  Groups   Name        Std.Dev.</span></span>
+<span id="cb61-7"><a href="#cb61-7" tabindex="-1"></a><span class="co">#&gt;  plate    (Intercept) 0.41633 </span></span>
+<span id="cb61-8"><a href="#cb61-8" tabindex="-1"></a><span class="co">#&gt;  sample   (Intercept) 0.87180 </span></span>
+<span id="cb61-9"><a href="#cb61-9" tabindex="-1"></a><span class="co">#&gt;  Residual             0.27076</span></span></code></pre></div>
+<p>BayesTools uses the same formula; the two random-effect blocks take
+the names of their grouping variables, <code>plate</code> and
+<code>sample</code>, which the priors below refer to. The likelihood,
+the data, and the intercept prior follow the previous examples, with
+<code>diameter_z</code> as the response.</p>
+<div class="sourceCode" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" tabindex="-1"></a>crossed_likelihood <span class="ot">&lt;-</span></span>
+<span id="cb62-2"><a href="#cb62-2" tabindex="-1"></a><span class="st">&quot;model{</span></span>
+<span id="cb62-3"><a href="#cb62-3" tabindex="-1"></a><span class="st">  for(i in 1:N){</span></span>
+<span id="cb62-4"><a href="#cb62-4" tabindex="-1"></a><span class="st">    diameter_z[i] ~ dnorm(mu[i], pow(sigma, -2))</span></span>
+<span id="cb62-5"><a href="#cb62-5" tabindex="-1"></a><span class="st">  }</span></span>
+<span id="cb62-6"><a href="#cb62-6" tabindex="-1"></a><span class="st">}</span></span>
+<span id="cb62-7"><a href="#cb62-7" tabindex="-1"></a><span class="st">&quot;</span></span>
+<span id="cb62-8"><a href="#cb62-8" tabindex="-1"></a></span>
+<span id="cb62-9"><a href="#cb62-9" tabindex="-1"></a>crossed_formula <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> plate) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> sample))</span>
+<span id="cb62-10"><a href="#cb62-10" tabindex="-1"></a>crossed_data    <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">diameter_z =</span> Penicillin<span class="sc">$</span>diameter_z, <span class="at">N =</span> <span class="fu">nrow</span>(Penicillin))</span>
+<span id="cb62-11"><a href="#cb62-11" tabindex="-1"></a>crossed_fixed_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">intercept =</span> unit_prior)</span></code></pre></div>
+<div id="independent-sd-priors" class="section level3">
+<h3>Independent SD Priors</h3>
+<p>The most direct specification gives each block its own half-normal SD
+prior through <code>random_block()</code>, addressed by the block names
+from the formula. As in the nested example, the <code>sample</code>
+block is mean-centered: its six effects are strongly correlated with the
+intercept a posteriori.</p>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" tabindex="-1"></a>crossed_independent_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb63-2"><a href="#cb63-2" tabindex="-1"></a>  <span class="at">mu =</span> <span class="fu">prior_random</span>(</span>
+<span id="cb63-3"><a href="#cb63-3" tabindex="-1"></a>    <span class="at">plate  =</span> <span class="fu">random_block</span>(<span class="at">sd =</span> unit_sd_prior, <span class="at">monitor =</span> <span class="fu">random_monitor</span>(<span class="at">latent =</span> <span class="cn">FALSE</span>)),</span>
+<span id="cb63-4"><a href="#cb63-4" tabindex="-1"></a>    <span class="at">sample =</span> <span class="fu">random_block</span>(<span class="at">sd =</span> unit_sd_prior, <span class="at">monitor =</span> <span class="fu">random_monitor</span>(<span class="at">latent =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb63-5"><a href="#cb63-5" tabindex="-1"></a>                          <span class="at">parameterization =</span> <span class="st">&quot;mean_centered&quot;</span>)</span>
+<span id="cb63-6"><a href="#cb63-6" tabindex="-1"></a>  )</span>
+<span id="cb63-7"><a href="#cb63-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" tabindex="-1"></a>fit_crossed_independent <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb64-2"><a href="#cb64-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> crossed_likelihood, <span class="at">data =</span> crossed_data, <span class="at">prior_list =</span> <span class="fu">list</span>(<span class="at">sigma =</span> unit_sd_prior),</span>
+<span id="cb64-3"><a href="#cb64-3" tabindex="-1"></a>  <span class="at">formula_list =</span> crossed_formula, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> Penicillin),</span>
+<span id="cb64-4"><a href="#cb64-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> crossed_fixed_priors),</span>
+<span id="cb64-5"><a href="#cb64-5" tabindex="-1"></a>  <span class="at">formula_random_prior_list =</span> crossed_independent_priors,</span>
+<span id="cb64-6"><a href="#cb64-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">adapt =</span> <span class="dv">2000</span>, <span class="at">burnin =</span> <span class="dv">2000</span>, <span class="at">sample =</span> <span class="dv">4000</span>, <span class="at">seed =</span> <span class="dv">2</span></span>
+<span id="cb64-7"><a href="#cb64-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" tabindex="-1"></a><span class="fu">JAGS_estimates_table</span>(fit_crossed_independent, <span class="at">random_effects_summary =</span> <span class="st">&quot;standard&quot;</span>)</span>
+<span id="cb65-2"><a href="#cb65-2" tabindex="-1"></a><span class="co">#&gt;                             Mean    SD  0.025   0.5 0.975 error(MCMC) error(MCMC)/SD  ESS R-hat</span></span>
+<span id="cb65-3"><a href="#cb65-3" tabindex="-1"></a><span class="co">#&gt; (mu) intercept             0.010 0.396 -0.780 0.011 0.808     0.00400          0.010 9946 1.000</span></span>
+<span id="cb65-4"><a href="#cb65-4" tabindex="-1"></a><span class="co">#&gt; sigma                      0.274 0.018  0.241 0.273 0.313     0.00022          0.012 6905 1.000</span></span>
+<span id="cb65-5"><a href="#cb65-5" tabindex="-1"></a><span class="co">#&gt; (mu) plate: sd(intercept)  0.441 0.076  0.319 0.431 0.619     0.00267          0.035  870 1.002</span></span>
+<span id="cb65-6"><a href="#cb65-6" tabindex="-1"></a><span class="co">#&gt; (mu) sample: sd(intercept) 1.043 0.318  0.592 0.985 1.817     0.00431          0.014 5581 1.001</span></span></code></pre></div>
+</div>
+<div id="variance-allocation-prior" class="section level3">
+<h3>Variance Allocation Prior</h3>
+<p>Alternatively, as in the nested example,
+<code>random_variance_allocation()</code> places one prior on the total
+SD of the two blocks, <code>total_re: sd_total</code>, and a uniform
+Dirichlet prior on the proportions of its variance assigned to
+<code>plate</code> and <code>sample</code>. The <code>sample</code>
+block keeps the mean-centered parameterization while its SD now comes
+from the allocation specification.</p>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a>crossed_allocation_priors <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb66-2"><a href="#cb66-2" tabindex="-1"></a>  <span class="at">mu =</span> <span class="fu">prior_random</span>(</span>
+<span id="cb66-3"><a href="#cb66-3" tabindex="-1"></a>    <span class="at">sample     =</span> <span class="fu">random_block</span>(<span class="at">parameterization =</span> <span class="st">&quot;mean_centered&quot;</span>),</span>
+<span id="cb66-4"><a href="#cb66-4" tabindex="-1"></a>    <span class="at">allocation =</span> <span class="fu">random_variance_allocation</span>(</span>
+<span id="cb66-5"><a href="#cb66-5" tabindex="-1"></a>      <span class="at">name    =</span> <span class="st">&quot;total_re&quot;</span>,</span>
+<span id="cb66-6"><a href="#cb66-6" tabindex="-1"></a>      <span class="at">terms   =</span> <span class="fu">c</span>(<span class="at">plate =</span> <span class="st">&quot;plate&quot;</span>, <span class="at">sample =</span> <span class="st">&quot;sample&quot;</span>),</span>
+<span id="cb66-7"><a href="#cb66-7" tabindex="-1"></a>      <span class="at">sd      =</span> unit_sd_prior,</span>
+<span id="cb66-8"><a href="#cb66-8" tabindex="-1"></a>      <span class="at">weights =</span> <span class="fu">prior</span>(<span class="st">&quot;dirichlet&quot;</span>, <span class="at">parameters =</span> <span class="fu">list</span>(<span class="at">alpha =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>)))</span>
+<span id="cb66-9"><a href="#cb66-9" tabindex="-1"></a>    ),</span>
+<span id="cb66-10"><a href="#cb66-10" tabindex="-1"></a>    <span class="at">monitor =</span> <span class="fu">random_monitor</span>(<span class="at">latent =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb66-11"><a href="#cb66-11" tabindex="-1"></a>  )</span>
+<span id="cb66-12"><a href="#cb66-12" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" tabindex="-1"></a>fit_crossed_allocation <span class="ot">&lt;-</span> <span class="fu">JAGS_fit</span>(</span>
+<span id="cb67-2"><a href="#cb67-2" tabindex="-1"></a>  <span class="at">model_syntax =</span> crossed_likelihood, <span class="at">data =</span> crossed_data, <span class="at">prior_list =</span> <span class="fu">list</span>(<span class="at">sigma =</span> unit_sd_prior),</span>
+<span id="cb67-3"><a href="#cb67-3" tabindex="-1"></a>  <span class="at">formula_list =</span> crossed_formula, <span class="at">formula_data_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> Penicillin),</span>
+<span id="cb67-4"><a href="#cb67-4" tabindex="-1"></a>  <span class="at">formula_prior_list =</span> <span class="fu">list</span>(<span class="at">mu =</span> crossed_fixed_priors),</span>
+<span id="cb67-5"><a href="#cb67-5" tabindex="-1"></a>  <span class="at">formula_random_prior_list =</span> crossed_allocation_priors,</span>
+<span id="cb67-6"><a href="#cb67-6" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">adapt =</span> <span class="dv">2000</span>, <span class="at">burnin =</span> <span class="dv">2000</span>, <span class="at">sample =</span> <span class="dv">4000</span>, <span class="at">seed =</span> <span class="dv">3</span></span>
+<span id="cb67-7"><a href="#cb67-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" tabindex="-1"></a><span class="fu">JAGS_estimates_table</span>(fit_crossed_allocation, <span class="at">random_effects_summary =</span> <span class="st">&quot;standard&quot;</span>)</span>
+<span id="cb68-2"><a href="#cb68-2" tabindex="-1"></a><span class="co">#&gt;                                   Mean    SD  0.025    0.5 0.975 error(MCMC) error(MCMC)/SD  ESS R-hat</span></span>
+<span id="cb68-3"><a href="#cb68-3" tabindex="-1"></a><span class="co">#&gt; (mu) intercept                  -0.001 0.365 -0.730 -0.001 0.727     0.00443          0.012 7070 1.001</span></span>
+<span id="cb68-4"><a href="#cb68-4" tabindex="-1"></a><span class="co">#&gt; sigma                            0.274 0.018  0.240  0.273 0.313     0.00022          0.012 6757 1.000</span></span>
+<span id="cb68-5"><a href="#cb68-5" tabindex="-1"></a><span class="co">#&gt; (mu) total_re: sd_total          1.023 0.233  0.701  0.980 1.627     0.01226          0.053  390 1.029</span></span>
+<span id="cb68-6"><a href="#cb68-6" tabindex="-1"></a><span class="co">#&gt; (mu) total_re: var_prop(plate)   0.216 0.096  0.064  0.204 0.432     0.00452          0.047  459 1.014</span></span>
+<span id="cb68-7"><a href="#cb68-7" tabindex="-1"></a><span class="co">#&gt; (mu) total_re: var_prop(sample)  0.784 0.096  0.568  0.796 0.936     0.00452          0.047  459 1.014</span></span></code></pre></div>
+<p>The two BayesTools fits differ only in the prior on the random-effect
+SDs: the independent priors treat the two blocks separately, while the
+allocation prior sets the scale of their total and estimates how it
+splits. The table below compares both with lme4.</p>
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" tabindex="-1"></a><span class="fu">compare_crossed_estimates</span>(</span>
+<span id="cb69-2"><a href="#cb69-2" tabindex="-1"></a>  <span class="at">lme4_model =</span> lme4_crossed,</span>
+<span id="cb69-3"><a href="#cb69-3" tabindex="-1"></a>  <span class="at">bayes_independent =</span> fit_crossed_independent, </span>
+<span id="cb69-4"><a href="#cb69-4" tabindex="-1"></a>  <span class="at">bayes_allocation =</span> fit_crossed_allocation)</span>
+<span id="cb69-5"><a href="#cb69-5" tabindex="-1"></a><span class="co">#&gt;               parameter  lme4 BayesTools_independent BayesTools_allocation</span></span>
+<span id="cb69-6"><a href="#cb69-6" tabindex="-1"></a><span class="co">#&gt; 1             intercept 0.000                  0.010                -0.001</span></span>
+<span id="cb69-7"><a href="#cb69-7" tabindex="-1"></a><span class="co">#&gt; 2                 sigma 0.271                  0.274                 0.274</span></span>
+<span id="cb69-8"><a href="#cb69-8" tabindex="-1"></a><span class="co">#&gt; 3  plate: sd(intercept) 0.416                  0.441                 0.447</span></span>
+<span id="cb69-9"><a href="#cb69-9" tabindex="-1"></a><span class="co">#&gt; 4 sample: sd(intercept) 0.872                  1.043                 0.912</span></span></code></pre></div>
+</div>
+<div id="references" class="section level3 unnumbered">
+<h3 class="unnumbered">References</h3>
+<div id="refs" class="references csl-bib-body hanging-indent" entry-spacing="0" line-spacing="2">
+<div id="ref-lme4" class="csl-entry">
+Bates, D., Mächler, M., Bolker, B., &amp; Walker, S. (2015). Fitting
+linear mixed-effects models using <span class="nocase">lme4</span>.
+<em>Journal of Statistical Software</em>, <em>67</em>(1), 1–48. <a href="https://doi.org/10.18637/jss.v067.i01">https://doi.org/10.18637/jss.v067.i01</a>
+</div>
+<div id="ref-brms" class="csl-entry">
+Bürkner, P.-C. (2017). <span class="nocase">brms</span>: An
+<span>R</span> package for <span>Bayesian</span> multilevel models using
+<span>Stan</span>. <em>Journal of Statistical Software</em>,
+<em>80</em>(1), 1–28. <a href="https://doi.org/10.18637/jss.v080.i01">https://doi.org/10.18637/jss.v080.i01</a>
+</div>
+<div id="ref-bridgesampling" class="csl-entry">
+Gronau, Q. F., Singmann, H., &amp; Wagenmakers, E.-J. (2020). <span class="nocase">bridgesampling</span>: <span>A</span>n <span>R</span>
+package for estimating normalizing constants. <em>Journal of Statistical
+Software</em>, <em>92</em>(10), 1–29. <a href="https://doi.org/10.18637/jss.v092.i10">https://doi.org/10.18637/jss.v092.i10</a>
+</div>
+<div id="ref-kuo1998variable" class="csl-entry">
+Kuo, L., &amp; Mallick, B. (1998). Variable selection for regression
+models. <em>Sankhy<span>ā</span>: The Indian Journal of Statistics,
+Series B</em>, 65–81.
+</div>
+<div id="ref-lodewyckx2011tutorial" class="csl-entry">
+Lodewyckx, T., Kim, W., Lee, M. D., Tuerlinckx, F., Kuppens, P., &amp;
+Wagenmakers, E.-J. (2011). A tutorial on <span>B</span>ayes factor
+estimation with the product space method. <em>Journal of Mathematical
+Psychology</em>, <em>55</em>(5), 331–347. <a href="https://doi.org/10.1016/j.jmp.2011.06.001">https://doi.org/10.1016/j.jmp.2011.06.001</a>
+</div>
+<div id="ref-JAGS" class="csl-entry">
+Plummer, M. (2003). <span>JAGS</span>: A program for analysis of
+<span>B</span>ayesian graphical models using <span>G</span>ibbs
+sampling. <em>Proceedings of the 3rd International Workshop on
+Distributed Statistical Computing</em>, <em>124</em>, 1–10.
+</div>
+<div id="ref-wagenmakers2010bayesian" class="csl-entry">
+Wagenmakers, E.-J., Lodewyckx, T., Kuriyal, H., &amp; Grasman, R.
+(2010). <span>Bayesian</span> hypothesis testing for psychologists: A
+tutorial on the <span>Savage-Dickey</span> method. <em>Cognitive
+Psychology</em>, <em>60</em>(3), 158–189. <a href="https://doi.org/10.1016/j.cogpsych.2009.12.001">https://doi.org/10.1016/j.cogpsych.2009.12.001</a>
+</div>
+</div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
